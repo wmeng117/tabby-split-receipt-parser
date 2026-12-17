@@ -1,4 +1,4 @@
-import 'ReceiptItem.dart';
+import 'receipt_item.dart';
 
 class Person {
     String name;
