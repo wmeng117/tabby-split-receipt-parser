@@ -1,41 +1,47 @@
 import 'package:flutter/material.dart';
-import '../../models/person.dart';
-import '../../models/receipt_item.dart';
-
+import '../models/person.dart';
+import '../models/receipt_item.dart';
+import '../models/receipt.dart';
 
 class ReceiptScreen extends StatefulWidget {
-   const ReceiptScreen({super.key});
+  const ReceiptScreen({super.key});
 
   @override
   State<ReceiptScreen> createState() => _ReceiptScreenState();
-
 }
 
 class _ReceiptScreenState extends State<ReceiptScreen> {
-
   // Fake Receipt Items list for testing
-  List<ReceiptItem> items = [];
-  List<Person> people = [];
+  final Receipt receipt = Receipt();
 
-  TextEditingController itemNameInput = TextEditingController();
-  TextEditingController itemPriceInput = TextEditingController();
+  final TextEditingController itemNameInput = TextEditingController();
+  final TextEditingController itemPriceInput = TextEditingController();
 
-
+  @override
+  void dispose() {
+    itemNameInput.dispose();
+    itemPriceInput.dispose();
+    super.dispose();
+  }
 
   void _addItem() {
-      double? actualPrice = double.tryParse(itemPriceInput.text); // Price from user input parsed as double within the button.
-      if (actualPrice == null) {
-      
+    double? actualPrice = double.tryParse(
+      itemPriceInput.text,
+    ); // Price from user input parsed as double within the button.
+    if (actualPrice == null) {
       // Show an error message or handle invalid input
-        print("Please enter a valid price");
-        return;
-      } else {
-        setState(() {
-          items.add(
-            ReceiptItem(name: itemNameInput.text, price: actualPrice)
-          );
-        });
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid price')),
+      );
+
+      return;
+    } else {
+      setState(() {
+        receipt.addItem(
+          ReceiptItem(name: itemNameInput.text, price: actualPrice),
+        );
+      });
+    }
   }
 
   void _addPerson() {
@@ -48,21 +54,16 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           title: Text('Add Person'),
           content: TextField(
             controller: nameInput,
-            decoration: InputDecoration(
-              labelText: 'Person name',
-            ),
+            decoration: InputDecoration(labelText: 'Person name'),
           ),
           actions: [
-            
-            
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: Text('Cancel'),
-          ),
-            
-            
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text('Cancel'),
+            ),
+
             TextButton(
               onPressed: () {
                 final name = nameInput.text.trim();
@@ -70,11 +71,10 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                 if (name.isEmpty) return;
 
                 setState(() {
-                  people.add(Person(name: name));
+                  receipt.addPerson(Person(name: name));
                 });
 
                 Navigator.pop(context);
-                
               },
               child: Text('Add'),
             ),
@@ -82,14 +82,6 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
         );
       },
     );
-  }
-
-  void _assignItem() {
-      setState(() {
-        people.add(
-          Person(name: "")  // Add logic to be able to name the people
-        );
-      });
   }
 
   void _choosePerson(ReceiptItem item) {
@@ -100,18 +92,17 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           title: Text('Who had ${item.name}?'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
-            children: people.map((person) {
+            children: receipt.people.map((person) {
               return ListTile(
                 title: Text(person.name),
-                
+
                 onTap: () {
-                    setState(() {
+                  setState(() {
                     person.assignedItems.add(item);
-                    });
+                  });
 
                   Navigator.pop(context);
                 },
-              
               );
             }).toList(),
           ),
@@ -120,91 +111,78 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     );
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 27, 135, 182),
-      ),
-      
-      body: Column( 
-        children: <Widget> [ 
+      appBar: AppBar(backgroundColor: const Color.fromARGB(255, 27, 135, 182)),
 
+      body: Column(
+        children: <Widget>[
           // Receipt Items live here on the screen
-          Expanded( 
-            child: ListView.builder( 
-              itemCount: items.length, 
+          Expanded(
+            child: ListView.builder(
+              itemCount: receipt.items.length,
               itemBuilder: (context, index) {
-                ReceiptItem curr = items[index];
+                ReceiptItem curr = receipt.items[index];
                 return ListTile(
                   title: Text(curr.name),
                   trailing: Text('\$${curr.price}'),
                   onTap: () {
-                  _choosePerson(curr);
+                    _choosePerson(curr);
                   },
                 );
               },
             ),
           ),
 
-
           // People live here on screen
-          Expanded( 
-            child: ListView.builder( 
-              itemCount: people.length, 
+          Expanded(
+            child: ListView.builder(
+              itemCount: receipt.people.length,
               itemBuilder: (context, index) {
-                Person curr = people[index];
+                Person curr = receipt.people[index];
                 return ListTile(
                   title: Text(curr.name),
-                  trailing: Text('\$${curr.calculateTotal()}'), // Double check later
+                  trailing: Text(
+                    '\$${curr.calculateTotal()}',
+                  ), // Double check later
                 );
               },
             ),
           ),
 
-          // Place to add item name 
+          // Place to add item name
           TextField(
             controller: itemNameInput,
-            decoration: InputDecoration(
-              labelText: 'Item name',
-            ),
+            decoration: InputDecoration(labelText: 'Item name'),
           ),
-
 
           // Place to add item price
           TextField(
             controller: itemPriceInput,
-            decoration: InputDecoration(
-              labelText: 'Price',
-            ),
+            decoration: InputDecoration(labelText: 'Price'),
           ),
-          
+
           Row(
             children: [
-
               // Button for adding Item
               ElevatedButton(
                 onPressed: () {
                   _addItem();
-                }, 
-                child: Text('Add Item')
+                },
+                child: Text('Add Item'),
               ),
-              
 
               // Button for adding person
               ElevatedButton(
                 onPressed: () {
                   _addPerson();
-                }, 
-                child: Text('Add Person')
+                },
+                child: Text('Add Person'),
               ),
             ],
           ),
-
         ],
-      
       ),
     );
   }
