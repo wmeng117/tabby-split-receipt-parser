@@ -11,7 +11,6 @@ class ReceiptScreen extends StatefulWidget {
 }
 
 class _ReceiptScreenState extends State<ReceiptScreen> {
-  // Fake Receipt Items list for testing
   final Receipt receipt = Receipt();
 
   final TextEditingController itemNameInput = TextEditingController();
