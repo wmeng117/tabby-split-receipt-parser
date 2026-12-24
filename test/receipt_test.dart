@@ -159,6 +159,70 @@ void main() {
   });
 
 
+  // -----------------------------
+  // calculatePersonTotal() tests
+  // ------------------------------
+test('Person with no assigned items owes nothing', () {
+  expect(receipt.calculatePersonTotal(alice), 0.0);
+});
+
+test('Person assigned an entire item owes its full price', () {
+  receipt.assignItem(pizza, alice);
+
+  expect(receipt.calculatePersonTotal(alice), 20.0);
+});
+
+test('Two people split an item equally', () {
+  Person bob = Person(name: 'Bob');
+  receipt.addPerson(bob);
+
+  receipt.assignItem(pizza, alice);
+  receipt.assignItem(pizza, bob);
+
+  expect(receipt.calculatePersonTotal(alice), 10.0);
+  expect(receipt.calculatePersonTotal(bob), 10.0);
+});
+
+test('Person total includes multiple assigned items', () {
+  Person bob = Person(name: 'Bob');
+  ReceiptItem burger = ReceiptItem(name: 'Burger', price: 15);
+
+  receipt.addPerson(bob);
+  receipt.addItem(burger);
+
+  receipt.assignItem(pizza, alice);
+  receipt.assignItem(pizza, bob);
+  receipt.assignItem(burger, alice);
+
+  expect(receipt.calculatePersonTotal(alice), 25.0);
+  expect(receipt.calculatePersonTotal(bob), 10.0);
+});
+
+test('Person total updates after unassignment', () {
+  Person bob = Person(name: 'Bob');
+  receipt.addPerson(bob);
+
+  receipt.assignItem(pizza, alice);
+  receipt.assignItem(pizza, bob);
+
+  expect(receipt.calculatePersonTotal(alice), 10.0);
+
+  receipt.unassignItem(pizza, bob);
+
+  expect(receipt.calculatePersonTotal(alice), 20.0);
+  expect(receipt.calculatePersonTotal(bob), 0.0);
+});
+
+test('Calculating total for an invalid person throws an error', () {
+  Person bob = Person(name: 'Bob');
+
+  expect(
+    () => receipt.calculatePersonTotal(bob),
+    throwsArgumentError,
+  );
+});
+
+
 
 
 

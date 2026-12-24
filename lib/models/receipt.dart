@@ -65,7 +65,6 @@ class Receipt {
   }
 
 
-
   double calculateSubtotal() {
     double total = 0;
 
@@ -75,4 +74,26 @@ class Receipt {
 
     return total;
   }
+
+  double calculatePersonTotal(Person person) {
+    // If the person is not on the receipt, fails
+    if (!_people.contains(person)) {
+      throw ArgumentError('Person is not on the receipt');
+    }
+    
+    double personTotal = 0.00;
+
+    // If someone's name is on an item, calculate their share of it and add it to their total owed.
+    for (ReceiptItem item in _assignments.keys) {
+      if (isAssigned(item, person)) {
+        int numOfPeople = _assignments[item]!.length;
+        personTotal += item.price / numOfPeople;
+      }
+    }
+    return personTotal;
+  }
+
+
+
+
 }
