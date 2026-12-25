@@ -17,6 +17,7 @@ class Receipt {
 
   void removeItem(ReceiptItem item) {
     _items.remove(item);
+    _assignments.remove(item);
   }
 
   // Person Methods
@@ -26,10 +27,14 @@ class Receipt {
 
   void removePerson(Person person) {
     _people.remove(person);
+
+    for (var key in _assignments.keys) {
+      _assignments[key]!.remove(person);
+    }
   }
 
   // Assignment Methods
-  bool assignItem(ReceiptItem item, Person person) {
+  bool assignPersonToItem(ReceiptItem item, Person person) {
     // 1. Validate the item and person.
     if (!_people.contains(person) || !_items.contains(item)) {
       return false;
@@ -40,30 +45,31 @@ class Receipt {
       _assignments[item] = assignedPeople;
     }
     // 3. Add the person to the set and return the result
-    return _assignments[item]!.add(person);  
+    return _assignments[item]!.add(person);
   }
 
-  // Unassigns item from a persom
-  bool unassignItem(ReceiptItem item, Person person) {
+  // Unassigns person from item
+  bool unassignPersonFromItem(ReceiptItem item, Person person) {
     // Validate the item and person.
-    if (!_people.contains(person) || !_items.contains(item) || !_assignments.containsKey(item)) {
+    if (!_people.contains(person) ||
+        !_items.contains(item) ||
+        !_assignments.containsKey(item)) {
       return false;
     }
 
     return _assignments[item]!.remove(person);
-
   }
 
   // Returns true if an item is assigned to a given person
-  bool isAssigned(ReceiptItem item, Person person) {
-    if (!_people.contains(person) || !_items.contains(item) || !_assignments.containsKey(item)) {
+  bool isPersonAssignedToItem(ReceiptItem item, Person person) {
+    if (!_people.contains(person) ||
+        !_items.contains(item) ||
+        !_assignments.containsKey(item)) {
       return false;
     }
 
     return _assignments[item]!.contains(person);
-
   }
-
 
   double calculateSubtotal() {
     double total = 0;
@@ -80,20 +86,16 @@ class Receipt {
     if (!_people.contains(person)) {
       throw ArgumentError('Person is not on the receipt');
     }
-    
+
     double personTotal = 0.00;
 
     // If someone's name is on an item, calculate their share of it and add it to their total owed.
     for (ReceiptItem item in _assignments.keys) {
-      if (isAssigned(item, person)) {
+      if (isPersonAssignedToItem(item, person)) {
         int numOfPeople = _assignments[item]!.length;
         personTotal += item.price / numOfPeople;
       }
     }
     return personTotal;
   }
-
-
-
-
 }
