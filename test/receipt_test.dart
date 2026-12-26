@@ -57,7 +57,7 @@ void main() {
   });
 
   test('Cannot add a person to an item that is not on the receipt', () {
-    ReceiptItem tacos = new ReceiptItem(name: 'tacos', price: 15);
+    ReceiptItem tacos = ReceiptItem(name: 'tacos', price: 15);
     // Tacos are never added to the receipt
 
     expect(receipt.assignPersonToItem(tacos, alice), false);

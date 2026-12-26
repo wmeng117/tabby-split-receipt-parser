@@ -97,7 +97,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
 
                 onTap: () {
                   setState(() {
-                    person.assignedItems.add(item);
+                    receipt.assignPersonToItem(item, person);
                   });
 
                   Navigator.pop(context);
@@ -143,7 +143,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                 return ListTile(
                   title: Text(curr.name),
                   trailing: Text(
-                    '\$${curr.calculateTotal()}',
+                    '\$${receipt.calculatePersonTotal(curr).toStringAsFixed(2)}',
                   ), // Double check later
                 );
               },
