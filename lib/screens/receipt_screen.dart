@@ -87,24 +87,34 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: Text('Who had ${item.name}?'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: receipt.people.map((person) {
-              return ListTile(
-                title: Text(person.name),
-
-                onTap: () {
-                  setState(() {
-                    receipt.assignPersonToItem(item, person);
-                  });
-
-                  Navigator.pop(context);
-                },
-              );
-            }).toList(),
-          ),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text('Who had ${item.name}?'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: receipt.people.map((person) {
+                  return CheckboxListTile(
+                    title: Text(person.name),
+                    value: receipt.isPersonAssignedToItem(item, person),
+                    onChanged: (bool? value) {
+                      // If checked, assign person to item
+                      setState(() {
+                        if (value == true) {
+                          receipt.assignPersonToItem(item, person);
+                        }
+                        // if unchecked, unassign
+                        if (value == false) {
+                          receipt.unassignPersonFromItem(item, person);
+                        }
+                      });
+                      setDialogState(() {});
+                    },
+                  );
+                }).toList(),
+              ),
+            );
+          },
         );
       },
     );
@@ -142,9 +152,21 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                 Person curr = receipt.people[index];
                 return ListTile(
                   title: Text(curr.name),
-                  trailing: Text(
-                    '\$${receipt.calculatePersonTotal(curr).toStringAsFixed(2)}',
-                  ), // Double check later
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text('\$${receipt.calculatePersonTotal(curr)}'),
+                      IconButton(
+                        icon: const Icon(Icons.delete),
+                        tooltip: 'Delete',
+                        onPressed: () {
+                          setState(() {
+                            receipt.removePerson(curr);
+                          });
+                        },
+                      ),
+                    ],
+                  ),
                 );
               },
             ),
